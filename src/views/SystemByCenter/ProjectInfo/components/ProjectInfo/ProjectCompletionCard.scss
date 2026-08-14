@@ -1,0 +1,163 @@
+.project-workbench-view {
+  .completion-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 294px;
+  }
+
+  .title-icon.target {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .completion-body {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 34px;
+    align-items: center;
+    flex: 1;
+    padding: 16px 34px 34px;
+  }
+
+  .completion-ring {
+    --rate: 0%;
+    position: relative;
+    justify-self: center;
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #3b82f6 0%, #5b8cff 48%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .completion-ring::before {
+    position: absolute;
+    inset: 19px;
+    border-radius: 50%;
+    background: var(--surface);
+    content: '';
+  }
+
+  .completion-ring-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .completion-ring-inner strong {
+    color: #5b7df7;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .completion-ring-inner span {
+    color: var(--gray-500);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .completion-bars {
+    display: grid;
+    gap: 22px;
+    align-content: center;
+  }
+
+  .completion-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) 58px;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .completion-label {
+    min-width: 104px;
+    color: var(--gray-700);
+    font-size: 15px;
+    // font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .completion-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eef2f7;
+  }
+
+  .completion-track i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+
+  .completion-track i.green {
+    background: var(--emerald);
+  }
+
+  .completion-track i.orange {
+    background: var(--orange);
+  }
+
+  .completion-row b {
+    color: var(--gray-500);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .overview-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .project-workbench-view {
+    .overview-main-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .completion-body {
+      grid-template-columns: 158px minmax(0, 1fr);
+      gap: 26px;
+      padding-right: 26px;
+      padding-left: 26px;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .project-workbench-view {
+    .overview-main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .project-workbench-view {
+    .completion-body {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .completion-ring {
+      width: 136px;
+      height: 136px;
+    }
+
+    .completion-row {
+      grid-template-columns: max-content minmax(0, 1fr) 52px;
+    }
+  }
+}

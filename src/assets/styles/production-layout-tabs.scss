@@ -1,0 +1,97 @@
+@mixin production-layout-tabs {
+  .production-layout-tabs-page {
+    background: #f3f6fb;
+    padding: 0;
+    // padding-right: 16px;
+  }
+
+  .production-layout-tabs-header {
+    width: 100%;
+    height: 56px;
+    flex: 0 0 56px;
+    margin-bottom: 14px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 14px;
+  }
+
+  .production-layout-tabs-nav {
+    width: 100%;
+  }
+
+  .production-layout-tabs-content {
+    padding: 0 16px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs) {
+    --el-tabs-header-height: 56px;
+  }
+
+  :deep(.production-layout-tabs-nav > .el-tabs__header) {
+    height: 56px;
+    margin: 0;
+    border-bottom: 0;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__nav-wrap) {
+    height: 56px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__nav-wrap::after) {
+    display: none;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__nav-scroll) {
+    height: 56px;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__nav) {
+    height: 56px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: 0;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__item) {
+    position: relative;
+    height: 56px;
+    min-width: 98px;
+    padding: 0 12px;
+    line-height: 56px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    border: 0;
+    background: transparent;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__item.is-active) {
+    color: #1677ff;
+    font-weight: 600;
+    background: transparent;
+  }
+
+  :deep(.production-layout-tabs-nav.el-tabs--card > .el-tabs__header .el-tabs__item.is-active::after) {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 3px;
+    background: #1677ff;
+    border-radius: 3px 3px 0 0;
+  }
+}

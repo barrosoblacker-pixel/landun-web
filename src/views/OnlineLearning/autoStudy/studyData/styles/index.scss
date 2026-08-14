@@ -1,0 +1,256 @@
+.body {
+  width: 100%;
+  height: calc(100vh - 84px);
+  background-color: #f5f6fb;
+  box-sizing: border-box;
+  padding: 10px 10px;
+}
+
+.box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  // gap: 10px;
+  align-items: flex-start;
+  justify-self: flex-start;
+}
+
+.people_info {
+  width: 400px;
+  min-width: 380px;
+  overflow-x: auto;
+  background-color: #fff;
+  height: 100%;
+  border-radius: 5px;
+  padding: 20px 20px 18px;
+
+  .user_info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .test_statistics {
+    margin: 20px 0 20px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    div {
+      width: 50%;
+      text-align: start;
+      padding-left: 10px;
+    }
+
+    .right {
+      text-align: right;
+    }
+  }
+}
+
+.table {
+  overflow-x: scroll;
+}
+
+.action {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  .action_button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f2f2f2;
+    width: 100%;
+    height: 50px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+}
+
+.action_button:hover {
+  background-color: #75bcff !important;
+  color: #fff;
+}
+
+.notice {
+  background-color: #ff6464;
+  border-radius: 20px;
+  padding: 0px 6px;
+  font-size: 10px;
+  color: #fff;
+  margin-left: 3px;
+}
+
+/* 添加一些基本样式 */
+ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+li {
+  // height: 30px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  line-height: 30px;
+  font-size: 13px;
+  border: 0;
+  margin-bottom: 1px;
+}
+
+.defaultRankItem{
+  background: linear-gradient(to bottom, #fdfdfd, #fff);
+  .rank {
+    width: 18px;
+    height: 18px;
+    line-height: 20px;
+    margin-right: 18px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  
+  .name {
+    margin-right: 8px;
+  }
+  
+  .value {
+    text-align: right;
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 30px;
+    
+    .accuracy {
+      width: 20px;
+      text-align: center;
+    }
+    
+    .proportion {
+      width: 30px;
+      text-align: center;
+    }
+  }
+}
+
+.firstRankItem{
+  background: linear-gradient(to bottom, #fcf1d8, #fff);
+  .rank {
+    color: #f5be41;
+  }
+}
+.secondRankItem{
+  background: linear-gradient(to bottom, #e9e9e9, #fff);
+  .rank {
+    color: #8a8a8a;
+  }
+}
+.thirdRankItem{
+  background: linear-gradient(to bottom, #fcf1ec, #fff);
+  .rank {
+    color: #97623b;
+  }
+}
+
+// .rankAvatar {
+//   position: absolute;
+//   inset: 0;
+//   margin: 0 auto;
+// }
+
+// .rankImg {
+//   position: absolute;
+// }
+
+// .rankCup {
+//   position: absolute;
+//   inset: 0;
+//   margin: 0 auto;
+//   z-index: 1;
+//   right: -20px;
+//   transform: rotateZ(30deg);
+// }
+
+// .rankContent{
+//   position: absolute;
+//   inset: 0;
+//   margin: 0 auto;
+//   width: 100%;
+//   height: 100%;
+//   text-align: center;
+// }
+
+// .first {
+//   position: relative;
+//   .rankImg {
+//     top: 0;
+//   }
+//   .rankAvatar {
+//     top: -20px;
+//   }
+//   .rankCup{
+//     top: -32px;
+//   }
+//   .rankContent{
+//     top: 25px;
+//   }
+// }
+
+// .second {
+//   position: relative;
+//   .rankImg {
+//     top: 15px;
+//   }
+//   .rankAvatar {
+//     top: -3px;
+//   }
+//   .rankCup{
+//     top: -15px;
+//   }
+//   .rankContent{
+//    top: 42px; 
+//   }
+// }
+
+// .third {
+//   position: relative;
+//   .rankImg {
+//     top: 20px;
+//   }
+//   .rankAvatar {
+//     top: 3px;
+//   }
+//   .rankCup{
+//     top: -9px;
+//   }
+//   .rankContent{
+//     top: 45px;
+//   }
+// }
+
+.searchCard {
+  width: 100%;
+}
+
+:deep(.table_body) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 70px) !important;
+  overflow: hidden;
+}
+
+:deep(.Card_header) {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+
+  .header_button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+  }
+}

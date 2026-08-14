@@ -1,0 +1,384 @@
+<script setup lang="ts">
+/**
+ * 定期考核
+ * 基于 在线学习-知识竞赛
+ * src/views/OnlineLearning/eventManagement/eventManagementPage.vue
+ * 大部分逻辑及接口通用
+ */
+import {
+  ActivityStatus,
+  ActivityStatusEnum,
+  PerAssActivityStatusSelect,
+  deleteActivityApi,
+  getActivityListApi,
+  updateActivityApi,
+  type ActivityListVo,
+} from '@/data/onlineLearningApi/eventManagementApi.ts';
+import ActivityAction from './activityAction.vue';
+import ActivityConfig from './activityConfig.vue';
+import ParticipantsDrawer from './participantsDrawer.vue';
+import { COMPETITION_TYPE_MAP } from './constants';
+import {
+  // download,
+  objectToEnum,
+  objectToTagsEnum,
+} from '@/utils/utils';
+import WithPermission from '@/components/base/WithPermission.vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useLoading } from '@/composables/useLoading';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { ArrowDown } from '@element-plus/icons-vue';
+import RevisionRecordDialog from '@/components/biz/RevisionRecordDialog.vue';
+import BasePagination from '@/components/base/BasePagination.vue';
+import SearchForm from '@/components/biz/SearchForm/SearchForm.vue';
+import DictTag from '@/components/base/DictTag.vue';
+import { getTitleType } from '@/utils/titleTypeShow';
+import { getCurOrgIdByIdentity } from '@/utils/section';
+import { useSectionStore } from '@/store/sectionStore';
+import { useTableColStore } from '@/store/tableColStore';
+import { storeToRefs } from 'pinia';
+const { loading, wrapLoading } = useLoading();
+const { orgList } = storeToRefs(useSectionStore());
+const TABLE_CONFIG_CODE = 'PER_ASS_TABLE';
+const tableConfigReady = ref(false);
+const tableColStore = useTableColStore();
+type TableColumnWidths = Record<string, string | number>;
+const colWidths = computed<TableColumnWidths>(() => {
+  const allTableColWidths = tableColStore.allTableColWidths as Record<string, TableColumnWidths>;
+  return allTableColWidths[TABLE_CONFIG_CODE] || {};
+});
+const handleHeaderDragend = (newWidth: number, _oldWidth: number, column: { columnKey?: string; property?: string }) => {
+  const columnKey = column.columnKey || column.property;
+  if (columnKey) {
+    tableColStore.updateColWidth(TABLE_CONFIG_CODE, columnKey, newWidth);
+  }
+};
+
+// 权限相关
+import { usePermissionStore } from '@/store/permissionStore';
+const permissionStore = usePermissionStore();
+const { permissions } = storeToRefs(permissionStore);
+const canConfig = computed(() => permissions.value?.includes('system:perAss:config'));
+const canParticipants = computed(() => permissions.value?.includes('system:perAss:participants'));
+const canEdit = computed(() => permissions.value?.includes('system:perAss:edit'));
+const canView = computed(() => permissions.value?.includes('system:perAss:view'));
+const canDelete = computed(() => permissions.value?.includes('system:perAss:delete'));
+
+// 查询表单
+const paginationParams = ref<{ pageNumber: number; pageSize: number }>({ pageNumber: 1, pageSize: 10 });
+// 活动列表数据
+const activityList = ref<ActivityListVo[]>([]);
+// 选择的活动列表数据
+const selectedActivityList = ref<ActivityListVo[]>([]);
+// 活动form表单ref
+const ActivityActionRef = ref<InstanceType<typeof ActivityAction> | null>(null);
+// 活动配置实例
+const ActivityConfigRef = ref<InstanceType<typeof ActivityConfig> | null>(null);
+// 参赛人员实例
+const ParticipantsDrawerRef = ref<InstanceType<typeof ParticipantsDrawer> | null>(null);
+// 列表total总数
+const total = ref<number>(0);
+// 排序规则
+const sortRules = ref<SortRules>({ sortName: 'create_time', direction: 'desc' });
+const filterConfig: Array<SearchFormConfig> = reactive([
+  { label: '考核名称', key: 'activityName', type: 'input', props: { placeholder: '请输入' } },
+  { label: '适用范围', key: 'competitionTypes', type: 'checkbox', options: objectToEnum(COMPETITION_TYPE_MAP) },
+  { label: '状态', key: 'activeStates', type: 'checkbox', options: objectToEnum(PerAssActivityStatusSelect) },
+  {
+    label: '考核时间',
+    key: 'eventTime',
+    type: 'date',
+    props: {
+      startPlaceholder: '开始日期',
+      type: 'datetimerange',
+      endPlaceholder: '结束日期',
+      format: 'YYYY-MM-DD HH:mm',
+      valueFormat: 'YYYY-MM-DD HH:mm',
+    },
+  },
+]);
+
+// 取消规则
+const cancelRules = computed(() => {
+  if (selectedActivityList.value.length) {
+    // 仅进行中 支持取消 已取消不会在列表中显示
+    return selectedActivityList.value.length !== 1 || selectedActivityList.value.some((item) => ['DRAFT', 'ENDED'].includes(item.activeState || ''));
+  } else {
+    return true;
+  }
+});
+
+// 列表排序事件
+function handleSortChange(data: { prop: string; order: string }) {
+  const { prop, order } = data;
+  if (prop && order) {
+    const pattern = order.replace(/ending$/, '');
+    sortRules.value = { sortName: prop == 'createTime' ? 'create_time' : prop, direction: pattern ?? '' };
+  } else {
+    sortRules.value = {};
+  }
+  getActivityList();
+}
+const searchParams = ref<object>({});
+const handleSearch = (params?: object) => {
+  const { eventTime, ...restParams } = (params as { eventTime?: [string, string]; competitionTypes?: string[]; [key: string]: unknown }) || {};
+  let startTime, endTime;
+  if (eventTime && eventTime.length === 2) {
+    [startTime, endTime] = eventTime;
+  }
+  if (restParams?.competitionTypes?.length == 0) {
+    delete restParams.competitionTypes;
+  }
+  searchParams.value = {
+    ...restParams,
+    eventStartTime: startTime,
+    eventEndTime: endTime,
+  };
+  getActivityList();
+};
+// 获取活动列表数据事件函数
+const getActivityList = async () => {
+  wrapLoading(async () => {
+    let orgIds = orgList?.value?.map((item) => item.id) || [];
+    await getActivityListApi({
+      orgIds,
+      type: 'COMPETITION', // 知识竞赛-KNOWLEDGE 定期考核-COMPETITION
+      pageQuery: { ...paginationParams.value },
+      ...searchParams.value,
+      ...sortRules.value,
+    }).then((res) => {
+      activityList.value = res?.rows ?? [];
+      total.value = res?.total ?? 0;
+    });
+  });
+};
+
+// 活动列表选择事件
+const handleSelectionChange = (section: ActivityListVo[]) => {
+  selectedActivityList.value = section ?? [];
+};
+// 活动配置事件函数
+const handleActivityConfig = (type: string, row: ActivityListVo) => {
+  ActivityConfigRef.value?.config(type, row);
+};
+// 参赛人员事件函数
+const handleParticipants = (type: string, row: ActivityListVo) => {
+  ParticipantsDrawerRef.value?.config(type, row);
+};
+
+// 新增/修改/变更活动事件函数
+const handleCreate = (actionType: string, row?: ActivityListVo) => {
+  const data = actionType === 'change' ? selectedActivityList.value[0] : row;
+  ActivityActionRef.value?.showWindow(actionType, data);
+};
+
+const recordDialogVisible = ref(false);
+const recordDialogRef = ref<InstanceType<typeof RevisionRecordDialog> | null>(null);
+// 更新记录（修改记录）查看
+const operateRecordsDialogOpen = (id: string, event?: Event) => {
+  recordDialogRef.value?.handleViewRecord(id, event);
+};
+// 关闭 更新记录（修改记录）弹窗
+const closeRecordDialog = () => {
+  recordDialogVisible.value = false;
+};
+
+// 取消活动事件函数
+const handleActivityCancel = async () => {
+  const params = {
+    ids: selectedActivityList.value.map((item) => item.id ?? ''),
+    activeState: 'EVENT_CANCELLATION' as keyof typeof ActivityStatus,
+  };
+  await updateActivityApi(params).then(() => {
+    ElMessage.success('操作成功');
+    getActivityList();
+  });
+};
+
+// 活动列表删除事件
+const handleDelete = (row: ActivityListVo) => {
+  ElMessageBox.confirm('是否确认删除选中活动?', '提示', { type: 'warning' }).then(async () => {
+    await deleteActivityApi({ ids: [row?.id ?? ''] }).then(() => {
+      ElMessage.success('删除成功');
+      getActivityList();
+    });
+  });
+};
+
+onMounted(async () => {
+  await tableColStore.initTable(TABLE_CONFIG_CODE);
+  tableConfigReady.value = true;
+  getActivityList();
+});
+
+watch(
+  () => orgList.value,
+  () => {
+    getActivityList();
+  }
+);
+</script>
+<template>
+  <div class="online-learning-list-page w-full h-full overflow-hidden flex flex-col">
+    <SearchForm
+      title="定期考核"
+      :customKey="'activityName'"
+      :formConfig="filterConfig"
+      placeholder="考核名称"
+      @reset="() => (paginationParams = { pageNumber: 1, pageSize: paginationParams.pageSize })"
+      @search="handleSearch">
+      <template #buttonGroup>
+        <div>
+          <WithPermission :menuCode="'system:perAss:cancel'">
+            <el-button
+              class="batch-btn"
+              type="primary"
+              plain
+              :disabled="cancelRules || !getCurOrgIdByIdentity()?.isOwnSection"
+              @click="handleActivityCancel">
+              取消考核
+            </el-button>
+          </WithPermission>
+          <WithPermission :menuCode="'system:perAss:add'">
+            <el-button type="primary" :disabled="!getCurOrgIdByIdentity()?.isOwnSection" @click="() => handleCreate('add')">创建考核</el-button>
+          </WithPermission>
+        </div>
+      </template>
+    </SearchForm>
+    <el-table
+      v-if="tableConfigReady"
+      v-loading="loading"
+      style="flex: 1"
+      class="no-border-table"
+      border
+      :data="activityList"
+      @selection-change="handleSelectionChange"
+      :default-sort="{ prop: 'createTime', order: 'descending' }"
+      @sort-change="handleSortChange"
+      @header-dragend="handleHeaderDragend">
+      <el-table-column type="selection" width="55" :resizable="false" />
+      <el-table-column label="序号" align="left" type="index" width="60" :resizable="false" />
+      <el-table-column
+        align="left"
+        label="项目名称"
+        prop="projectName"
+        :width="colWidths.projectName"
+        min-width="200"
+        show-overflow-tooltip
+        v-if="getTitleType('projectName')" />
+      <el-table-column align="left" label="标段号" prop="orgCode" :width="colWidths.orgCode" min-width="180" v-if="getTitleType('bidSectionName')" />
+      <el-table-column label="考核名称" align="left" prop="activityName" :width="colWidths.activityName" min-width="150">
+        <template #default="{ row }">
+          <el-tooltip :content="row.activityName ?? ''" placement="top">
+            <span class="truncate px-24px">{{ row.activityName ?? '-' }}</span>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+      <el-table-column label="适用范围" align="left" :width="colWidths.competitionType" min-width="120" prop="competitionType">
+        <template #default="{ row }">
+          <!-- 与 知识竞赛-竞赛类型 使用同一字段 含义不同  -->
+          {{ COMPETITION_TYPE_MAP[row.competitionType] ?? '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="left" :width="colWidths.activeState" min-width="100" prop="activeState">
+        <template #default="{ row }">
+          <DictTag v-if="row.activeState" :value="row.activeState" :options="objectToTagsEnum(ActivityStatusEnum)" />
+          <span v-else>{{ '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="本期考核时间" align="left" :width="colWidths.eventStartTime" min-width="260" prop="eventStartTime">
+        <template #default="{ row }">{{ row.eventStartTime }}-{{ row.eventEndTime }}</template>
+      </el-table-column>
+      <el-table-column label="创建人" prop="userName" align="left" :width="colWidths.userName" min-width="100">
+        <template #default="{ row }">
+          {{ row.createBy?.name || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="创建时间" prop="createTime" align="left" :width="colWidths.createTime" min-width="220" sortable>
+        <template #default="{ row }">
+          {{ row?.createTime || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column align="left" label="更新记录" column-key="updateRecord" :width="colWidths.updateRecord" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">
+          <span class="text-[#409EFF] cursor-pointer" @click="(event) => operateRecordsDialogOpen(row.id, event)"> 查看 </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="left" width="90" fixed="right" :resizable="false">
+        <template #default="{ row }">
+          <div class="flex items-center">
+            <el-dropdown trigger="click">
+              <span class="!text-[#409eff]">
+                更多
+                <el-icon class="el-icon--right">
+                  <arrow-down />
+                </el-icon>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item>
+                    <el-button link type="primary" :disabled="!canConfig" @click="handleActivityConfig('action', row)">考核配置</el-button>
+                  </el-dropdown-item>
+                  <el-dropdown-item>
+                    <el-button link type="primary" :disabled="!canParticipants" @click="handleParticipants('action', row)">考核记录</el-button>
+                  </el-dropdown-item>
+                  <el-dropdown-item>
+                    <el-button
+                      link
+                      type="primary"
+                      :disabled="!canEdit || row.activeState == 'IN_PROGRESS' || row.activeState == 'ENDED'"
+                      @click="handleCreate('edit', row)"
+                      >编辑</el-button
+                    >
+                  </el-dropdown-item>
+                  <el-dropdown-item>
+                    <el-button link type="primary" :disabled="!canView" @click="handleCreate('detail', row)">详情</el-button>
+                  </el-dropdown-item>
+                  <el-dropdown-item>
+                    <el-button link type="danger" :disabled="!canDelete || row.activeState == 'IN_PROGRESS'" @click="handleDelete(row)"
+                      >删除</el-button
+                    >
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <BasePagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="paginationParams.pageNumber"
+      v-model:limit="paginationParams.pageSize"
+      @change="() => getActivityList()" />
+    <ActivityAction ref="ActivityActionRef" @init="getActivityList" />
+    <ActivityConfig ref="ActivityConfigRef" @init="getActivityList" />
+
+    <ParticipantsDrawer ref="ParticipantsDrawerRef" @init="getActivityList" />
+
+    <!-- 更新记录（修改记录）弹窗 使用公共接口-->
+    <RevisionRecordDialog ref="recordDialogRef" v-model="recordDialogVisible" @close="closeRecordDialog" />
+  </div>
+</template>
+<style scoped lang="scss">
+.online-learning-list-page {
+  min-height: 0;
+  padding: 16px 16px 0;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+}
+
+:deep(.el-card.listCard) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  .el-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+</style>

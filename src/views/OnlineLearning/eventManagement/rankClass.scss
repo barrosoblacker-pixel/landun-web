@@ -1,0 +1,64 @@
+.first {
+  background-color: #ffe6dc;
+
+  .rank {
+    background-color: #ff9e73;
+    color: #fff;
+    box-shadow: 1px 1px rgba(0, 0, 0, 0.2);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.second {
+  background-color: #ffefd1;
+
+  .rank {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffcf6f;
+    color: #fff;
+    box-shadow: 1px 1px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.third {
+  background-color: #d8edff;
+
+  .rank {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #75bcff;
+    color: #fff;
+    box-shadow: 1px 1px rgba(0, 0, 0, 0.2);
+  }
+}
+
+:deep(.tabsRank) {
+  .el-tabs {
+    padding: 0 10px;
+    .el-tabs__header {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+  }
+}
+
+.tabsRank :deep(.el-tabs__nav-wrap)::after {
+  display: none;
+}

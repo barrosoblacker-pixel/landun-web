@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>附件上传样式优化方案</title>
+  <style>
+    :root{
+      --bg:#F4F6F9;
+      --card:#FFFFFF;
+      --primary:#2563EB;
+      --primary-soft:#EFF6FF;
+      --primary-light:#DBEAFE;
+      --success:#16A34A;
+      --warning:#E89100;
+      --danger:#DC2626;
+      --text-title:#1F2937;
+      --text-body:#4B5563;
+      --text-muted:#8C8C8C;
+      --border:#E5E7EB;
+      --border-strong:#CBD5E1;
+      --radius-sm:6px;
+      --radius:8px;
+      --radius-lg:12px;
+      --shadow:0 1px 3px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text-title)}
+    .wrap{max-width:1120px;margin:0 auto;padding:32px 24px}
+    h1{font-size:22px;font-weight:700;margin:0 0 8px}
+    .lead{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+
+    .section-title{font-size:16px;font-weight:700;margin:32px 0 14px;display:flex;align-items:center;gap:8px}
+    .section-title .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:100px;background:var(--danger-soft? #FEE2E2 : #E5E7EB);color:var(--danger)}
+
+    /* 旧版：大虚线框堆叠 */
+    .old-upload-card{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:20px}
+    .old-item{margin-bottom:18px}
+    .old-item:last-child{margin-bottom:0}
+    .old-label{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+    .old-label .hint{font-size:12px;color:var(--text-muted);font-weight:400}
+    .old-box{border:2px dashed #D1D5DB;border-radius:var(--radius);background:#FAFBFC;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--primary);font-size:13px;cursor:pointer;transition:.15s}
+    .old-box:hover{border-color:var(--primary);background:var(--primary-soft)}
+    .old-box .cloud{font-size:26px;opacity:.5}
+    .old-file{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:#F3F4F6;border-radius:var(--radius)}
+    .old-file a{font-size:13px;color:var(--primary);text-decoration:none}
+
+    /* 新版：紧凑行式卡片 */
+    .card{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+    .card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+    .card-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+    .card-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+    .card-actions{display:flex;gap:8px;align-items:center}
+
+    .global-drop{border:2px dashed var(--border-strong);border-radius:var(--radius-lg);background:linear-gradient(180deg,#fff,#F8FAFC);padding:28px 20px;text-align:center;color:var(--text-muted);margin:0 20px 20px}
+    .global-drop b{color:var(--primary)}
+    .global-drop:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--text-body)}
+
+    .type-list{padding:8px 20px 20px}
+    .type-row{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--border)}
+    .type-row:last-child{border-bottom:none}
+    .type-icon{width:40px;height:40px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--primary-soft);color:var(--primary)}
+    .type-icon.green{background:#ECFDF5;color:var(--success)}
+    .type-icon.orange{background:#FFFBEB;color:var(--warning)}
+    .type-icon.purple{background:#F3E8FF;color:#7C3AED}
+    .type-main{min-width:0}
+    .type-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .type-name .badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:100px}
+    .badge-red{background:#FEE2E2;color:var(--danger)}
+    .badge-gray{background:#F3F4F6;color:var(--text-muted)}
+    .type-formats{font-size:12px;color:var(--text-muted);margin-top:4px}
+    .type-status{font-size:12px;color:var(--text-muted);margin-top:6px;display:flex;align-items:center;gap:8px}
+    .type-status .dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
+    .type-status .dot.missing{background:var(--danger)}
+    .type-action{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:120px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;padding:7px 14px}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:#1D4ED8}
+    .btn-outline{background:#fff;color:var(--primary);border:1px solid var(--primary-light)}
+    .btn-outline:hover{background:var(--primary-soft)}
+    .btn-text{background:transparent;color:var(--text-muted);padding:4px 8px}
+    .btn-text:hover{color:var(--primary)}
+    .file-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:100px;background:#fff;font-size:12px;color:var(--text-body)}
+    .chip .ext{width:18px;height:18px;border-radius:4px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .chip .name{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .chip .del{cursor:pointer;color:var(--text-muted)}
+    .chip .del:hover{color:var(--danger)}
+
+    .drop-row{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;gap:10px;color:var(--primary);font-size:12px;font-weight:600;cursor:pointer;margin-top:10px;transition:.15s;background:#FAFBFC}
+    .drop-row:hover{border-color:var(--primary);background:var(--primary-soft)}
+    .drop-row .cloud{font-size:18px;opacity:.6}
+
+    .progress{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px;width:min(220px,100%)}
+    .progress>div{height:100%;background:var(--primary);width:0;transition:width .3s}
+
+    .tips{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:var(--radius);padding:12px 14px;font-size:13px;color:#0369A1;margin-top:24px}
+    .tips ul{margin:6px 0 0 16px;padding:0}
+    .tips li{margin:4px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>附件上传样式优化方案</h1>
+    <div class="lead">基于你截图里「大虚线框逐个上传」的现状，提供一种更紧凑、层级更清晰、适合工程监管系统的上传组件样式。本页面为独立原型，未修改项目源码。</div>
+
+    <div class="section-title"><span>❶ 当前截图里的样式</span><span class="tag">待优化</span></div>
+    <div class="old-upload-card">
+      <div class="old-item">
+        <div class="old-label">工可批文 <span class="hint">（仅支持上传 .jpg/.jpeg/.png/.gif/.pdf/.doc/.docx 格式）</span></div>
+        <div class="old-box"><span class="cloud">☁️</span><span>点击上传</span></div>
+      </div>
+      <div class="old-item">
+        <div class="old-label">施工许可证 <span class="hint">（仅支持上传 .jpg/.jpeg/.png/.gif/.pdf/.doc/.docx 格式）</span></div>
+        <div class="old-box"><span class="cloud">☁️</span><span>点击上传</span></div>
+      </div>
+      <div class="old-item">
+        <div class="old-label">施工图批复 <span class="hint">（仅支持上传 .jpg/.jpeg/.png/.gif/.pdf/.doc/.docx 格式）</span></div>
+        <div class="old-box"><span class="cloud">☁️</span><span>点击上传</span></div>
+        <div class="old-file">
+          <span>📄</span>
+          <a href="#">4_高速铁路面试题汇总之JavaScript篇（下）(1).pdf</a>
+          <span style="flex:1"></span>
+          <a href="#" style="color:var(--text-muted)">下载</a>
+          <a href="#" style="color:var(--danger)">删除</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title"><span>❷ 推荐优化后的样式</span><span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:100px;background:#DCFCE7;color:#166534">推荐</span></div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📎 项目审批附件</div>
+          <div class="card-sub">工可批文、施工许可证、施工图批复等法定审批材料</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-outline">⬇️ 下载模板</button>
+          <button class="btn btn-primary">📤 批量上传</button>
+        </div>
+      </div>
+
+      <div class="global-drop" onclick="showToast('触发文件选择')">
+        <div style="font-size:22px;margin-bottom:6px">📥</div>
+        <div>拖拽文件到此处，或 <b>点击批量上传</b></div>
+        <div style="font-size:12px;margin-top:4px">支持 .pdf / .doc / .docx / .jpg / .png，单个文件不超过 50MB</div>
+      </div>
+
+      <div class="type-list">
+        <!-- 已上传 -->
+        <div class="type-row">
+          <div class="type-icon">📋</div>
+          <div class="type-main">
+            <div class="type-name">
+              工可批文
+              <span class="badge badge-red">必填</span>
+            </div>
+            <div class="type-formats">支持 .pdf / .doc / .docx / .jpg / .png</div>
+            <div class="type-status"><span class="dot"></span> 已上传 1 个文件</div>
+            <div class="file-chips">
+              <div class="chip"><span class="ext">PDF</span><span class="name">工可批复_苏发改[2023]289号.pdf</span><span>2.4 MB</span><span class="del" onclick="this.parentElement.remove()">✕</span></div>
+            </div>
+          </div>
+          <div class="type-action">
+            <button class="btn btn-outline">🔄 替换</button>
+            <button class="btn btn-text">📄 预览</button>
+          </div>
+        </div>
+
+        <!-- 未上传 -->
+        <div class="type-row">
+          <div class="type-icon green">🚧</div>
+          <div class="type-main">
+            <div class="type-name">
+              施工许可证
+              <span class="badge badge-red">必填</span>
+            </div>
+            <div class="type-formats">支持 .pdf / .jpg / .png</div>
+            <div class="type-status"><span class="dot missing"></span> 未上传</div>
+            <div class="drop-row" onclick="simulateUpload(this)"><span class="cloud">☁️</span><span>点击上传 或 拖拽文件到此处</span></div>
+            <div class="progress" style="display:none"><div></div></div>
+          </div>
+          <div class="type-action">
+            <button class="btn btn-primary" onclick="simulateUpload(this.closest('.type-row').querySelector('.drop-row'))">+ 上传</button>
+          </div>
+        </div>
+
+        <!-- 多文件 -->
+        <div class="type-row">
+          <div class="type-icon orange">🖼️</div>
+          <div class="type-main">
+            <div class="type-name">
+              施工图批复
+              <span class="badge badge-gray">选填</span>
+            </div>
+            <div class="type-formats">支持 .pdf / .dwg / .jpg / .png，可上传多个</div>
+            <div class="type-status"><span class="dot"></span> 已上传 2 个文件</div>
+            <div class="file-chips">
+              <div class="chip"><span class="ext">PDF</span><span class="name">4_高速铁路面试题汇总之JavaScript篇（下）(1).pdf</span><span>1.8 MB</span><span class="del" onclick="this.parentElement.remove()">✕</span></div>
+              <div class="chip"><span class="ext">PDF</span><span class="name">6_项目前期报批流程_施工图.pdf</span><span>3.1 MB</span><span class="del" onclick="this.parentElement.remove()">✕</span></div>
+            </div>
+            <div class="drop-row" onclick="showToast('继续上传')"><span class="cloud">☁️</span><span>继续添加文件</span></div>
+          </div>
+          <div class="type-action">
+            <button class="btn btn-outline">+ 添加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">💡 设计要点说明</div>
+    <div class="tips">
+      <ul>
+        <li><b>去虚线框堆叠：</b>把每个附件类型从「大虚线卡片」压缩成「一行一个类型」，减少页面高度和视觉噪音。</li>
+        <li><b>状态显性化：</b>用绿点/红点区分已上传/未上传，必填项用红色标签，扫一眼就知道缺什么。</li>
+        <li><b>文件以 Chip 呈现：</b>比原来整行文件条更紧凑，文件名超长自动截断，带扩展名色块便于识别。</li>
+        <li><b>拖拽聚合到顶部：</b>保留拖拽能力，但把全局拖放区放在卡片顶部，避免每个类型都占一个虚线框。</li>
+        <li><b>按钮分级：</b>高频操作用主按钮（上传/替换），低频操作（预览/下载/删除）用文本或图标，降低视觉负担。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function showToast(msg){
+      const t=document.createElement('div');
+      t.textContent=msg;
+      t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1F2937;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;z-index:9999';
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(),1600);
+    }
+    function simulateUpload(el){
+      const row=el.closest('.type-row');
+      const prog=row.querySelector('.progress');
+      const bar=row.querySelector('.progress div');
+      if(!prog) return;
+      prog.style.display='block';
+      let w=0;
+      const timer=setInterval(()=>{
+        w+=Math.random()*25;
+        if(w>=100){w=100;clearInterval(timer);setTimeout(()=>{
+          prog.style.display='none';
+          el.style.display='none';
+          const chips=row.querySelector('.file-chips')||document.createElement('div');
+          chips.className='file-chips';
+          chips.innerHTML='<div class="chip"><span class="ext">PDF</span><span class="name">施工许可证_苏建许[2024]012号.pdf</span><span>2.1 MB</span><span class="del" onclick="this.parentElement.remove()">✕</span></div>';
+          row.querySelector('.type-main').appendChild(chips);
+          const status=row.querySelector('.type-status');
+          status.innerHTML='<span class="dot"></span> 已上传 1 个文件';
+          const btn=row.querySelector('.type-action .btn');
+          if(btn){btn.className='btn btn-outline';btn.innerHTML='🔄 替换';}
+        },300);}
+        bar.style.width=w+'%';
+      },200);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+.body {
+  width: 100%;
+  height: 100%;
+  background-color: #f5f6fb;
+  box-sizing: border-box;
+  padding: 10px 10px;
+}
+
+.box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-self: flex-start;
+}
+
+.people_info {
+  min-width: 300px;
+  max-width: 400px;
+  width: 20%;
+  background-color: #fff;
+  height: 100%;
+  border-radius: 5px;
+  padding: 20px 20px 18px;
+
+  .user_info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .test_statistics {
+    margin: 20px 0 20px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    div {
+      width: 50%;
+      text-align: start;
+      padding-left: 10px;
+    }
+
+    .right {
+      text-align: right;
+    }
+  }
+}
+
+.table {
+  overflow-x: scroll;
+}
+
+.action {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  .action_button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f2f2f2;
+    width: 100%;
+    height: 50px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+}
+
+.notice {
+  background-color: #ff6464;
+  border-radius: 20px;
+  padding: 0px 6px;
+  font-size: 10px;
+  color: #fff;
+  margin-left: 3px;
+}
+
+/* 添加一些基本样式 */
+ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+li {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  line-height: 30px;
+  font-size: 13px;
+  border: 0;
+  margin-bottom: 1px;
+}
+
+.rank {
+  width: 18px;
+  height: 18px;
+  line-height: 20px;
+  margin-right: 18px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.name {
+  margin-right: 8px;
+}
+
+.value {
+  text-align: right;
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+
+  .accuracy {
+    width: 40px;
+    text-align: center;
+  }
+
+  .proportion {
+    width: 50px;
+    text-align: center;
+  }
+}
+
+.first {
+  background-color: #ffe6dc;
+
+  .rank {
+    background-color: #ff9e73;
+    color: #fff;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.second {
+  background-color: #ffefd1;
+
+  .rank {
+    background-color: #ffcf6f;
+    color: #fff;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.third {
+  background-color: #d8edff;
+
+  .rank {
+    background-color: #75bcff;
+    color: #fff;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.searchCard {
+  width: 100%;
+}
+
+:deep(.table_body) {
+  display: flex;
+  flex-direction: column;
+  height: 100% !important;
+  overflow: hidden;
+}
+
+:deep(.Card_header) {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+
+  .header_button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+  }
+}

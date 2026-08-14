@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>项目工作台整合方案 · 项目基础信息 + 标段信息</title>
+<style>
+:root{
+  --primary:#2563EB;--primary-hover:#1D4ED8;--primary-soft:#EFF4FF;
+  --success:#16A34A;--success-soft:#E8F6EC;
+  --warning:#D97706;--warning-soft:#FBF1E1;
+  --danger:#DC2626;--danger-soft:#FCEBEB;
+  --bg:#F4F6F9;--surface:#FFFFFF;--border:#E8EBF0;--border-strong:#D7DCE5;
+  --text-title:#1A2230;--text-strong:#262626;--text-body:#4B5563;--text-muted:#8C8C8C;--text-label:#8C8C8C;
+  --radius:12px;--radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --font:'HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;color:var(--text-body);background:var(--bg);line-height:1.65}
+a{color:var(--primary);text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:32px 0;margin-bottom:28px}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 24px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary);margin-bottom:12px}
+.header h1{font-size:26px;font-weight:800;color:var(--text-title);line-height:1.3}
+.header p{margin-top:8px;color:var(--text-muted);font-size:14px}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);margin-bottom:24px;overflow:hidden}
+.section-title{font-size:16px;font-weight:800;color:var(--text-title);padding:18px 24px;border-bottom:1px solid var(--border);background:#FAFBFC}
+.section-body{padding:22px 24px}
+
+.lead{font-size:15px;color:var(--text-body);margin-bottom:16px}
+
+.problem-list{list-style:none}
+.problem-list li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.problem-list li:last-child{border-bottom:none;padding-bottom:0}
+.problem-list li:first-child{padding-top:0}
+.problem-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.problem-title{font-weight:700;color:var(--text-title);margin-bottom:4px}
+.problem-desc{color:var(--text-body);font-size:13.5px}
+
+.scheme-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scheme-card{border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:#FAFBFC}
+.scheme-card.recommended{border-color:var(--primary);background:var(--primary-soft);position:relative}
+.scheme-card.recommended::after{content:"推荐方案";position:absolute;top:-1px;right:-1px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:0 0 0 8px}
+.scheme-card h3{font-size:15px;font-weight:800;color:var(--text-title);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.scheme-card ul{list-style:none;font-size:13px}
+.scheme-card li{padding:5px 0;display:flex;gap:8px}
+.scheme-card li::before{content:"•";color:var(--primary);font-weight:800}
+.scheme-card .tag{display:inline-block;margin-top:10px;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;background:#E5E7EB;color:var(--text-body)}
+.scheme-card.recommended .tag{background:#fff;color:var(--primary)}
+
+.detail-item{margin-bottom:20px}
+.detail-item:last-child{margin-bottom:0}
+.detail-item h4{font-size:14px;font-weight:800;color:var(--text-title);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.detail-item p{font-size:13.5px;color:var(--text-body)}
+
+.ui-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ui-card{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:#FAFBFC}
+.ui-card h4{font-size:14px;font-weight:800;color:var(--text-title);margin-bottom:8px}
+.ui-card p{font-size:12.5px;color:var(--text-body);line-height:1.7}
+
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.table th{background:#FAFBFC;font-weight:700;color:var(--text-title);font-size:12.5px}
+.table td{color:var(--text-body)}
+.table tr:last-child td{border-bottom:none}
+
+.priority{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.priority span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.p0{background:var(--danger-soft);color:var(--danger)}
+.p1{background:var(--warning-soft);color:var(--warning)}
+.p2{background:var(--success-soft);color:var(--success)}
+
+.tip{display:flex;gap:12px;padding:14px 16px;border-radius:var(--radius);background:var(--primary-soft);border:1px solid #DBEAFE;margin:16px 0}
+.tip-icon{font-size:18px}
+.tip-body{font-size:13.5px;color:var(--text-body)}
+.tip-body strong{color:var(--text-title)}
+
+.footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:12.5px}
+
+@media(max-width:860px){
+  .scheme-grid,.ui-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="badge">📋 方案文档 · 不修改代码</div>
+    <h1>项目工作台整合方案<br><small style="font-size:18px;font-weight:600;color:#4B5563">项目基础信息 + 标段信息的边界厘清与交互优化</small></h1>
+    <p>基于 D:/work/project/blueshield-web 真实代码诊断 · 针对当前 project-workbench-v4 原型风格</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <div class="section-title">一、当前现状与边界</div>
+    <div class="section-body">
+      <p class="lead">你当前的思路是「把项目基础信息和标段信息整合进项目工作台」，而截图中头部的「编辑资料」按钮目前只编辑「项目基础信息」。我们需要先明确二者在真实代码中的边界，再谈整合方案。</p>
+      <table class="table">
+        <tr>
+          <th style="width:120px">维度</th>
+          <th>项目基础信息（Project）</th>
+          <th>标段信息（Section / Org）</th>
+        </tr>
+        <tr>
+          <td><strong>数据主键</strong></td>
+          <td><code>projectId</code></td>
+          <td><code>orgId</code>（监理/施工/建设单位）</td>
+        </tr>
+        <tr>
+          <td><strong>编辑入口</strong></td>
+          <td><code>EditBaseInfo.vue</code> 抽屉</td>
+          <td><code>SupervisionSection.vue</code> / <code>ConstructionSection.vue</code> 抽屉</td>
+        </tr>
+        <tr>
+          <td><strong>接口</strong></td>
+          <td><code>/project/getDetail</code>、<code>/project/update</code></td>
+          <td><code>/org/getDetail</code>、<code>/org/update</code></td>
+        </tr>
+        <tr>
+          <td><strong>所属 Tab</strong></td>
+          <td>工作台「基础资料」</td>
+          <td>工作台「标段信息」或独立 <code>SectionInfo.vue</code></td>
+        </tr>
+        <tr>
+          <td><strong>附件归属</strong></td>
+          <td>项目级附件（projectId）</td>
+          <td>标段级附件 / 保险附件（orgId）</td>
+        </tr>
+        <tr>
+          <td><strong>权限对象</strong></td>
+          <td>项目监管单位 / 建设单位可维护</td>
+          <td>本单位只能编辑自己的标段（监理编监理、施工编施工）</td>
+        </tr>
+      </table>
+
+      <div class="tip">
+        <div class="tip-icon">💡</div>
+        <div class="tip-body">
+          <strong>关键结论：</strong>「编辑资料」在代码里只改项目级字段，不改标段。这是合理的设计，因为标段是项目下的<strong>组织级实体</strong>，有自己的权限、附件和审批资料。如果强行把标段编辑塞进「编辑资料」，会造成权限错乱和表单爆炸。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">二、当前真实代码里的 6 个核心痛点</div>
+    <div class="section-body">
+      <ul class="problem-list">
+        <li>
+          <div class="problem-num">1</div>
+          <div>
+            <div class="problem-title">「编辑资料」语义太宽，用户容易误解</div>
+            <div class="problem-desc">头部只有一个「编辑资料」按钮，用户会自然以为能编辑当前项目下所有信息（含标段）。但点击后只打开项目基础信息抽屉，标段信息被遗漏，造成心理落差。</div>
+          </div>
+        </li>
+        <li>
+          <div class="problem-num">2</div>
+          <div>
+            <div class="problem-title">两套标段模块并行，字段/接口不一致</div>
+            <div class="problem-desc">生产中心用 <code>SectionInfo.ts</code>（字段：price/cost/mileageSegment…），授权管理用 <code>data/org.ts</code>（字段精简到 type/code/name/sort）。同一标段在不同入口看到的是不同形态，维护成本高。</div>
+          </div>
+        </li>
+        <li>
+          <div class="problem-num">3</div>
+          <div>
+            <div class="problem-title">标段编辑入口分散在多个抽屉</div>
+            <div class="problem-desc">监理标段、施工标段、建设单位各有一套表单组件（SupervisionSection / ConstructionSection / ConstructionUnit），用户想改一个标段要先进对应 Tab 或卡片，路径不统一。</div>
+          </div>
+        </li>
+        <li>
+          <div class="problem-num">4</div>
+          <div>
+            <div class="problem-title">权限规则多处重复且脆弱</div>
+            <div class="problem-desc"><code>SectionInfo.vue</code> 和 <code>SectionRelationshipPanel.vue</code> 都定义了 isConstructionUnitIdentity / isSupervisionIdentity / isConstructionIdentity。新增角色时容易漏改，导致按钮该显不显。</div>
+          </div>
+        </li>
+        <li>
+          <div class="problem-num">5</div>
+          <div>
+            <div class="problem-title">「审批」语义重叠，用户会混淆</div>
+            <div class="problem-desc">工作台「审批与附件」指建设程序审批文件（立项/工可/初设/施工图）；授权管理「项目审核/标段审核」指单位接入审批。两个都叫审批，但表、接口、状态完全独立。</div>
+          </div>
+        </li>
+        <li>
+          <div class="problem-num">6</div>
+          <div>
+            <div class="problem-title">项目基础信息数据结构耦合 JSON 字符串</div>
+            <div class="problem-desc">桥梁/航道/隧道/港口等工程概况明细存在 <code>config</code> 字符串里，回填要 <code>JSON.parse</code> 并带 try/catch 兜底。扩展新工程类型时容易污染历史数据。</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">三、优化方向与推荐方案</div>
+    <div class="section-body">
+      <p class="lead">核心原则：<strong>项目级归项目级，标段级归标段级，但视图要聚合。</strong> 不要为了让用户少点一次而把权限、数据、表单揉在一起。</p>
+
+      <div class="scheme-grid">
+        <div class="scheme-card">
+          <h3>方案 A：保持单入口，强化提示</h3>
+          <ul>
+            <li>头部保留「编辑资料」按钮</li>
+            <li>按钮旁加小字说明「仅项目基础信息」</li>
+            <li>标段编辑仍下放至标段卡片/标段信息 Tab</li>
+            <li>实现成本低，但语义仍偏模糊</li>
+          </ul>
+          <span class="tag">保守 · 改动小</span>
+        </div>
+        <div class="scheme-card recommended">
+          <h3>方案 B：拆分入口，视图聚合（推荐）</h3>
+          <ul>
+            <li>头部「编辑资料」改为「编辑项目资料」</li>
+            <li>标段卡片自带「编辑标段」入口，按身份显隐</li>
+            <li>总览直接展示「建设单位 → 监理 → 施工」层级</li>
+            <li>审批与附件 Tab 聚合项目级 + 标段级文件清单</li>
+          </ul>
+          <span class="tag">清晰 · 可扩展</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">四、推荐方案的具体设计建议</div>
+    <div class="section-body">
+
+      <div class="detail-item">
+        <h4>1️⃣ 头部按钮文案精确化</h4>
+        <p>把当前「编辑资料」改为 <strong>「编辑项目资料」</strong>，旁边可放一个次级按钮 <strong>「导出项目资料」</strong>。这样用户一眼就知道这是项目级的操作。标段信息不要从这里进入。</p>
+      </div>
+
+      <div class="detail-item">
+        <h4>2️⃣ 标段信息在「工程构成 / 标段信息」Tab 内闭环编辑</h4>
+        <p>你之前讨论的「工程构成单独一个 Tab 还是合并标段信息」——建议合并为 <strong>「工程构成与标段」</strong> 一个 Tab。上半部分展示工程构成指标（桥梁、航道、隧道等），下半部分以卡片/树形展示标段清单。每张标段卡片右下角根据当前用户身份显示：</p>
+        <ul style="margin:8px 0 0 20px;font-size:13px;color:var(--text-body)">
+          <li>本单位且角色匹配 → 「编辑标段」主按钮</li>
+          <li>非本单位或角色不匹配 → 「查看详情」+ 提示「仅 XX 单位可编辑」</li>
+          <li>建设单位用户 → 可编辑建设单位自身信息，但监理/施工标段只读</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>3️⃣ 总览增加「项目-标段」层级快照</h4>
+        <p>在总览 Tab 里直接展示「建设单位 → 监理标段 → 施工标段」的层级关系（参考现有 <code>SectionRelationshipPanel.vue</code>）。点击任意标段卡片可展开抽屉查看详情或编辑（权限允许时）。这样用户进入工作台第一眼就能看到项目全貌，而不是先切 Tab。</p>
+      </div>
+
+      <div class="detail-item">
+        <h4>4️⃣ 审批与附件 Tab 聚合项目 + 标段文件</h4>
+        <p>当前审批与附件只展示项目级文件。优化后可分为两个面板：</p>
+        <ul style="margin:8px 0 0 20px;font-size:13px;color:var(--text-body)">
+          <li><strong>项目审批文件：</strong>立项、工可、初步设计、施工图设计批复 + 项目附件</li>
+          <li><strong>标段资料汇总：</strong>按监理/施工标段聚合「安全生产条件核查资料、保险附件、效果图」等，每个标段可展开/收起</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>5️⃣ 导出资料分级</h4>
+        <p>「导出资料」不要只有一个全量导出。建议拆成下拉菜单：</p>
+        <ul style="margin:8px 0 0 20px;font-size:13px;color:var(--text-body)">
+          <li>导出项目基础信息</li>
+          <li>导出标段信息汇总表</li>
+          <li>导出审批与附件清单</li>
+          <li>导出完整项目档案（项目 + 全部标段）</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>6️⃣ 权限提示前置，避免误点</h4>
+        <p>标段卡片上的「编辑」按钮如果是禁用态，鼠标 hover 要显示 Tooltip 说明原因，例如「仅本标段施工单位可编辑」「请先切换至曹宇跨江主桥标段账号」。这比单纯灰掉更友好。</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">五、界面/交互优化对照表</div>
+    <div class="section-body">
+      <table class="table">
+        <tr>
+          <th style="width:160px">位置</th>
+          <th>当前做法</th>
+          <th>建议做法</th>
+        </tr>
+        <tr>
+          <td>头部右侧</td>
+          <td>「编辑资料」「导出资料」两个按钮</td>
+          <td>「编辑项目资料」「导出资料 ▾」下拉菜单</td>
+        </tr>
+        <tr>
+          <td>总览 Tab</td>
+          <td>项目概况 + 标段快照卡片</td>
+          <td>增加「项目-标段层级树」，可点击展开抽屉</td>
+        </tr>
+        <tr>
+          <td>工程构成 Tab</td>
+          <td>单独展示工程构成</td>
+          <td>与标段信息合并为「工程构成与标段」，上指标下清单</td>
+        </tr>
+        <tr>
+          <td>标段卡片</td>
+          <td>详情/导出按钮抢眼</td>
+          <td>按身份显示「编辑标段/查看详情」，导出降级为图标或下拉</td>
+        </tr>
+        <tr>
+          <td>审批与附件 Tab</td>
+          <td>只展示项目级审批文件和附件</td>
+          <td>分两栏：项目审批文件 + 标段资料汇总</td>
+        </tr>
+        <tr>
+          <td>空状态/无权限</td>
+          <td>直接禁用或空白</td>
+          <td>用 🔒 图标 + Tooltip 说明为什么不可编辑</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">六、建议的实施优先级</div>
+    <div class="section-body">
+      <div class="priority">
+        <span class="p0">P0 · 明确头部按钮语义</span>
+        <span class="p0">P0 · 标段卡片按身份显隐编辑入口</span>
+        <span class="p1">P1 · 工程构成与标段信息合并</span>
+        <span class="p1">P1 · 审批与附件聚合标段资料</span>
+        <span class="p2">P2 · 导出资料分级</span>
+        <span class="p2">P2 · 统一权限工具函数</span>
+      </div>
+      <p class="lead" style="margin-top:16px">P0 解决的是你当前最担心的「编辑资料到底能不能编标段」的认知问题；P1/P2 是在整合深度上的进一步打磨。</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">七、需要你先确认的两个问题</div>
+    <div class="section-body">
+      <div class="ui-grid">
+        <div class="ui-card">
+          <h4>① 工程构成是否合并标段信息？</h4>
+          <p>合并后 Tab 变少、路径更短，但工程构成指标和标段清单信息量都较大，是否需要默认收起标段清单？</p>
+        </div>
+        <div class="ui-card">
+          <h4>② 标段编辑是否允许建设单位代填？</h4>
+          <p>当前代码规则是「监理编监理、施工编施工」。如果建设单位需要在工作台统一维护标段信息，需要后端配合调整权限，前端不能单独放开。</p>
+        </div>
+        <div class="ui-card">
+          <h4>③ 是否需要我一版新原型？</h4>
+          <p>如果需要，我可以基于 project-workbench-v4.html 出一版体现上述方案的新原型（不修改现有代码），把「编辑项目资料」「工程构成与标段」「标段资料汇总」等改动可视化出来。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    本方案基于 2026-08-12 代码快照诊断 · 未修改任何源码 · 关键文件：ProjectWorkbenchView.vue、EditBaseInfo.vue、SectionInfo.vue、SectionRelationshipPanel.vue
+  </div>
+
+</div>
+</body>
+</html>

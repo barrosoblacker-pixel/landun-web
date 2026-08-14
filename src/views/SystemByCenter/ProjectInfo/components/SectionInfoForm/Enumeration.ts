@@ -1,0 +1,56 @@
+import { enumToOptions } from '@/utils/enum';
+export enum InsuranceFileType {
+  /** 工伤保险扫描件文件 */
+  INSURANCE_PRINCIPLE = 'INSURANCE_PRINCIPLE',
+  /** 安全生产责任险扫描件文件 */
+  INSURANCE_RESPONSIBILITY = 'INSURANCE_RESPONSIBILITY',
+  /** 意外伤害保险扫描件 */
+  INSURANCE_CREDIT = 'INSURANCE_CREDIT',
+  /** 其他附件 */
+  OTHER = 'OTHER',
+  QUALIFICATION_CERTIFICATE = 'QUALIFICATION_CERTIFICATE',
+  DIRECTOR_APPOINTMENT = 'DIRECTOR_APPOINTMENT',
+  CONTRACT_REQUIREMENT = 'CONTRACT_REQUIREMENT',
+  CONSTRUCTION_CONTRACT = 'CONSTRUCTION_CONTRACT',
+  ORGANIZATION_PIC = 'ORGANIZATION_PIC',
+  PROJECT_CONTRACT = 'PROJECT_CONTRACT',
+  PROJECT_MANAGER_APPOINTMENT = 'PROJECT_MANAGER_APPOINTMENT',
+  INSURANCE_CERTIFICATE = 'INSURANCE_CERTIFICATE',
+  EFFECT_PIC = 'EFFECT_PIC',
+  ORGANIZATION_ESTABLISH = 'ORGANIZATION_ESTABLISH',
+}
+export const FileOptions = enumToOptions(InsuranceFileType, {
+  INSURANCE_PRINCIPLE: '工伤保险扫描件件',
+  INSURANCE_RESPONSIBILITY: '安全生产责任险扫描件件',
+  INSURANCE_CREDIT: '意外伤害保险扫描件',
+  OTHER: '其他',
+  QUALIFICATION_CERTIFICATE: '单位资质证书',
+  DIRECTOR_APPOINTMENT: '总监理工程师任命文件',
+  CONTRACT_REQUIREMENT: '合同中对安全监理人员的要求',
+  CONSTRUCTION_CONTRACT: '建设单位与监理单位安全生产合同',
+  ORGANIZATION_PIC: '组织机构图',
+  PROJECT_CONTRACT: '安全生产许可证',
+  PROJECT_MANAGER_APPOINTMENT: '项目经理任命文件',
+  INSURANCE_CERTIFICATE: '建设单位与施工单位安全生产合同',
+  EFFECT_PIC: '效果图',
+  ORGANIZATION_ESTABLISH: '机构成立文件',
+});
+
+// 保险附件
+export enum InsuranceAttachment {
+  /** 工伤保险扫描件文件 */
+  INSURANCE_PRINCIPLE = 'INSURANCE_PRINCIPLE',
+  /** 安全生产责任险扫描件文件 */
+  INSURANCE_RESPONSIBILITY = 'INSURANCE_RESPONSIBILITY',
+  /** 意外伤害保险扫描件 */
+  INSURANCE_CREDIT = 'INSURANCE_CREDIT',
+  /** 其他附件 */
+  OTHER = 'OTHER',
+}
+
+export const InsuranceOptions = enumToOptions(InsuranceAttachment, {
+  INSURANCE_PRINCIPLE: '工伤保险扫描件件',
+  INSURANCE_RESPONSIBILITY: '安全生产责任险扫描件件',
+  INSURANCE_CREDIT: '意外伤害保险扫描件',
+  OTHER: '其他',
+});

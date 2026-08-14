@@ -1,0 +1,9 @@
+export const language = 'zh_CN';
+export const contextPath = import.meta.env.VITE_APP_CONTEXT_PATH;
+export const clientId = import.meta.env.VITE_APP_CLIENT_ID;
+export const apiBaseUrl = import.meta.env.VITE_APP_BASE_API;
+export const captchaId = import.meta.env.VITE_APP_CAPTCHA_ID;
+export const appTitle = import.meta.env.VITE_APP_TITLE;
+export const uploadUrl = import.meta.env.VITE_SERVICE_API + '/file/upload';
+export const captchaConfig = Object.freeze({ captchaId, language: 'zho', product: 'bind' });
+export const defaultPageSizes = [10, 20, 30, 50];

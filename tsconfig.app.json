@@ -1,0 +1,40 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    // "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "target": "ES2020",
+    "verbatimModuleSyntax": false,
+    /* Linting */
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "allowJs": true,
+    "types": [
+      "vite/client",
+      "element-plus/global",
+      "unplugin-icons/types/vue",
+      "vite-plugin-svg-vue-component-batch/client",
+      "vue-component-type-helpers",
+      "ts-enum-util",
+      "ts-toolbelt"
+    ],
+    "paths": {
+      "@/*": ["./src/*"],
+      "~/*": ["./*"]
+    },
+    "jsx": "preserve",
+    "jsxImportSource": "vue"
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "src/utils/file.ts",
+    "src/**/*.d.ts", "src/data/ProcessManagement/ProcessManagementTypes.js", "src/data/ProcessManagement/ProcessManagementApi.js", "src/store/approval.js",
+  ],
+  "exclude": ["node_modules", "dist", "**/__tests__/**"]
+}

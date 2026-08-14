@@ -1,0 +1,125 @@
+.project-info-edit-dialog {
+  --dialog-radius: 18px;
+  max-width: calc(100vw - 48px);
+  overflow: hidden;
+  border-radius: var(--dialog-radius);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+
+  .el-dialog__header {
+    margin: 0;
+    padding: 22px 28px 18px;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .el-dialog__body {
+    max-height: min(62vh, 640px);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .el-dialog__footer {
+    padding: 0;
+  }
+}
+
+.project-info-edit-header,
+.project-info-edit-title,
+.project-info-edit-footer {
+  display: flex;
+  align-items: center;
+}
+
+.project-info-edit-header {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.project-info-edit-title {
+  min-width: 0;
+  gap: 9px;
+  color: #111827;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.project-info-edit-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-info-edit-icon {
+  flex: 0 0 auto;
+  color: #f97316;
+  font-size: 17px;
+}
+
+.project-info-edit-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f6fb;
+  color: #9ca3af;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.project-info-edit-close:hover {
+  background: #e5eaf2;
+  color: #4b5563;
+}
+
+.project-info-edit-content {
+  max-height: min(62vh, 640px);
+  overflow: auto;
+  padding: 24px 28px 28px;
+}
+
+.project-info-edit-footer {
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 28px 20px;
+  border-top: 1px solid #eef2f7;
+  background: #fff;
+}
+
+.project-info-edit-footer .el-button {
+  min-width: 82px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.project-info-edit-footer .el-button--primary {
+  background: #2f7cf6;
+  border-color: #2f7cf6;
+  box-shadow: 0 8px 18px rgba(47, 124, 246, 0.22);
+}
+
+.project-info-edit-dialog + .el-overlay-dialog,
+.el-overlay {
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 900px) {
+  .project-info-edit-dialog {
+    width: calc(100vw - 28px) !important;
+
+    .el-dialog__header {
+      padding: 18px 18px 14px;
+    }
+  }
+
+  .project-info-edit-content {
+    padding: 18px;
+  }
+
+  .project-info-edit-footer {
+    padding: 14px 18px 18px;
+  }
+}

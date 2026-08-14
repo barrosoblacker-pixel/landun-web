@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>蓝盾·监管平台 · 系统首页</title>
+<style>
+:root{
+  --primary:#2563EB; --primary-hover:#1D4ED8; --primary-soft:#EFF4FF; --primary-soft-2:#E0EAFD;
+  --success:#16A34A; --success-soft:#E8F6EC;
+  --warning:#D97706; --warning-soft:#FBF1E1;
+  --danger:#DC2626; --danger-soft:#FCEBEB;
+  --info:#0EA5E9; --info-soft:#E6F5FD;
+  --purple:#7C5CFC; --purple-soft:#F1ECFD;
+  --bg:#F4F6F9; --bg-alt:#EEF1F6; --surface:#FFFFFF;
+  --border:#E8EBF0; --border-strong:#D7DCE5; --border-light:#EEF1F5;
+  --text-title:#1A2230; --text-strong:#262626; --text-body:#4B5563;
+  --text-muted:#8C8C8C; --text-label:#8C8C8C; --text-faint:#A8B0BC;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:999px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08); --shadow-lg:0 12px 28px rgba(16,24,40,.10);
+  --num-font:'DIN Alternate','Bahnschrift','Inter','HarmonyOS Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --font:'HarmonyOS Sans SC','HarmonyOS Sans',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--font);font-size:14px;color:var(--text-body);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:inherit}
+.num{font-family:var(--num-font);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+
+/* ===== 顶部导航（与工作台一致） ===== */
+.topnav{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;transition:opacity .18s}
+.brand:hover{opacity:.82}
+.brand-icon{width:34px;height:34px;border-radius:9px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.brand-name{font-size:16px;font-weight:700;color:var(--text-title);letter-spacing:.2px}
+.brand-name span{color:var(--primary);font-weight:800;margin:0 1px}
+.topnav-menu{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1}
+.topnav-item{padding:8px 14px;border-radius:8px;font-size:13.5px;color:var(--text-body);cursor:pointer;transition:all .18s;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;position:relative}
+.topnav-item:hover{background:var(--bg);color:var(--primary)}
+.topnav-item.active{color:var(--primary);font-weight:700}
+.topnav-item.active::after{content:'';position:absolute;left:12px;right:12px;bottom:-19px;height:2px;background:var(--primary);border-radius:2px}
+.topnav-item .badge{min-width:17px;height:17px;border-radius:var(--radius-pill);background:var(--bg-alt);color:var(--text-muted);font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:700}
+.topnav-item.active .badge{background:var(--primary-soft);color:var(--primary)}
+.topnav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.search-box{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:var(--radius-pill);background:var(--bg);border:1px solid var(--border);color:var(--text-muted);font-size:13px;transition:all .18s;min-width:210px}
+.search-box:hover{border-color:var(--primary-soft-2);background:var(--primary-soft)}
+.search-box input{border:none;background:transparent;outline:none;width:100%;color:var(--text-body)}
+.search-box input::placeholder{color:var(--text-faint)}
+.icon-group{display:flex;align-items:center;gap:2px}
+.icon-btn{width:36px;height:36px;border-radius:9px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:17px;cursor:pointer;transition:all .18s;position:relative}
+.icon-btn:hover{background:var(--bg);color:var(--primary)}
+.icon-btn .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:2px solid #fff}
+.nav-divider{width:1px;height:26px;background:var(--border);margin:0 4px}
+.user-chip{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:var(--radius-pill);cursor:pointer;transition:all .18s;border:1px solid transparent}
+.user-chip:hover{background:var(--bg);border-color:var(--border)}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.user-chip-info{display:flex;flex-direction:column;line-height:1.2}
+.user-chip-name{font-size:13px;color:var(--text-strong);font-weight:600}
+.user-chip-role{font-size:11px;color:var(--text-muted);font-weight:500}
+
+/* ===== 页面容器 ===== */
+.page{max-width:1240px;margin:0 auto;padding:28px}
+
+/* ===== 欢迎区 ===== */
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
+.hero-left{display:flex;flex-direction:column;gap:8px}
+.hero-title{font-size:22px;font-weight:800;color:var(--text-title)}
+.hero-title .accent{color:var(--primary)}
+.hero-sub{font-size:13.5px;color:var(--text-muted)}
+.hero-actions{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:var(--radius-sm);padding:10px 18px;font-weight:600;cursor:pointer;transition:all .18s;font-size:13.5px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.24)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-outline{background:var(--surface);color:var(--primary);border:1px solid var(--border-strong)}
+.btn-outline:hover{border-color:var(--primary);background:var(--primary-soft)}
+
+/* ===== 概览 KPI ===== */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);transition:all .18s}
+.kpi:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.kpi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.kpi-ic-1{background:var(--primary-soft);color:var(--primary)}
+.kpi-ic-2{background:var(--success-soft);color:var(--success)}
+.kpi-ic-3{background:var(--warning-soft);color:var(--warning)}
+.kpi-ic-4{background:var(--danger-soft);color:var(--danger)}
+.kpi-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi-label{font-size:12.5px;color:var(--text-muted)}
+.kpi-value{font-size:26px;font-weight:800;color:var(--text-title);line-height:1.1}
+.kpi-value .unit{font-size:14px;font-weight:600;color:var(--text-muted);margin-left:3px}
+
+/* ===== 我的项目 ===== */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 16px;gap:16px;flex-wrap:wrap}
+.section-title{font-size:17px;font-weight:700;color:var(--text-title);display:flex;align-items:center;gap:9px}
+.section-title .count{font-size:13px;font-weight:600;color:var(--text-muted);background:var(--bg-alt);border-radius:var(--radius-pill);padding:2px 10px}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap}
+.filter-chip{padding:7px 14px;border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--border);color:var(--text-body);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.filter-chip:hover{border-color:var(--primary-soft-2);color:var(--primary)}
+.filter-chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.project-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-sm);transition:all .18s;cursor:pointer}
+.project-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong);transform:translateY(-3px)}
+.pc-top{display:flex;align-items:flex-start;gap:12px}
+.pc-icon{width:42px;height:42px;border-radius:11px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0}
+.pc-icon.blue{background:var(--primary)} .pc-icon.green{background:var(--success)} .pc-icon.purple{background:var(--purple)} .pc-icon.teal{background:var(--info)}
+.pc-info{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.pc-name{font-size:15px;font-weight:700;color:var(--text-title);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill)}
+.tag-blue{background:var(--primary-soft);color:var(--primary)}
+.tag-green{background:var(--success-soft);color:var(--success)}
+.tag-purple{background:var(--purple-soft);color:var(--purple)}
+.tag-warning{background:var(--warning-soft);color:var(--warning)}
+.pc-meta{font-size:12px;color:var(--text-muted)}
+.pc-status{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.pc-status .dot{width:7px;height:7px;border-radius:50%}
+.st-ok{color:var(--success)} .st-ok .dot{background:var(--success)}
+.st-warn{color:var(--warning)} .st-warn .dot{background:var(--warning)}
+.st-danger{color:var(--danger)} .st-danger .dot{background:var(--danger)}
+
+.pc-progress{display:flex;flex-direction:column;gap:6px}
+.pc-progress-head{display:flex;justify-content:space-between;font-size:12.5px}
+.pc-progress-head .pl{color:var(--text-muted)}
+.pc-progress-head .pv{color:var(--text-title);font-weight:700}
+.bar{height:6px;border-radius:var(--radius-pill);background:var(--bg-alt);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--primary),#60A5FA)}
+.bar.warn > i{background:linear-gradient(90deg,var(--warning),#FBBF24)}
+.bar.danger > i{background:linear-gradient(90deg,var(--danger),#F87171)}
+
+.pc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-light);font-size:12px;color:var(--text-faint)}
+.pc-enter{display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-weight:600;font-size:13px}
+.pc-enter .arrow{transition:transform .18s}
+.project-card:hover .pc-enter .arrow{transform:translateX(3px)}
+
+/* ===== 底部 ===== */
+.foot{text-align:center;color:var(--text-faint);font-size:12px;padding:28px 0 8px}
+
+@media (max-width:980px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .project-grid{grid-template-columns:1fr}
+  .search-box{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="brand" onclick="location.href='project-home.html'" title="系统首页">
+    <div class="brand-icon">B</div>
+    <div class="brand-name">蓝盾<span>·</span>监管平台</div>
+  </div>
+  <nav class="topnav-menu">
+    <div class="topnav-item active">首页</div>
+    <div class="topnav-item" onclick="location.href='project-workbench-v4.html'">项目工作台</div>
+    <div class="topnav-item">授权管理</div>
+    <div class="topnav-item">项目接入 <span class="badge">3</span></div>
+    <div class="topnav-item">智能报表</div>
+    <div class="topnav-item">管理体系</div>
+  </nav>
+  <div class="topnav-right">
+    <div class="search-box"><span>🔍</span><input placeholder="搜索项目 / 标段 / 文件" /></div>
+    <div class="icon-group">
+      <button class="icon-btn" title="消息"><span>🔔</span><span class="dot"></span></button>
+      <button class="icon-btn" title="帮助"><span>❓</span></button>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="user-chip">
+      <div class="user-avatar">苏</div>
+      <div class="user-chip-info">
+        <span class="user-chip-name">江苏省质监站</span>
+        <span class="user-chip-role">监督工程师</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- 欢迎区 -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-title">欢迎回来，<span class="accent">江苏省质监站</span> 👋</div>
+      <div class="hero-sub">当前监管 12 个在建项目 · 最近更新：曹宇跨江大桥（2 分钟前）</div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-outline" onclick="showToast('打开项目接入向导')">＋ 接入新项目</button>
+      <button class="btn btn-primary" onclick="location.href='project-workbench-v4.html'">进入工作台 →</button>
+    </div>
+  </section>
+
+  <!-- 概览 KPI -->
+  <section class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-icon kpi-ic-1">🏗️</div>
+      <div class="kpi-meta"><span class="kpi-label">监管项目</span><span class="kpi-value num">12<span class="unit">个</span></span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon kpi-ic-2">✅</div>
+      <div class="kpi-meta"><span class="kpi-label">在建施工</span><span class="kpi-value num">8<span class="unit">个</span></span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon kpi-ic-3">⏳</div>
+      <div class="kpi-meta"><span class="kpi-label">待审资料</span><span class="kpi-value num">3<span class="unit">项</span></span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon kpi-ic-4">⚠️</div>
+      <div class="kpi-meta"><span class="kpi-label">风险预警</span><span class="kpi-value num">2<span class="unit">条</span></span></div>
+    </div>
+  </section>
+
+  <!-- 我的项目 -->
+  <div class="section-head">
+    <div class="section-title">我的项目 <span class="count">6</span></div>
+    <div class="filter-chips">
+      <div class="filter-chip active" onclick="filterProjects(this,'all')">全部</div>
+      <div class="filter-chip" onclick="filterProjects(this,'road')">公路</div>
+      <div class="filter-chip" onclick="filterProjects(this,'water')">水运</div>
+      <div class="filter-chip" onclick="filterProjects(this,'build')">在建</div>
+      <div class="filter-chip" onclick="filterProjects(this,'warn')">有预警</div>
+    </div>
+  </div>
+
+  <section class="project-grid" id="projectGrid">
+    <!-- 卡片 1 -->
+    <div class="project-card" data-type="road build" onclick="enter('曹宇跨江大桥')">
+      <div class="pc-top">
+        <div class="pc-icon blue">曹</div>
+        <div class="pc-info">
+          <div class="pc-name">曹宇跨江大桥 <span class="tag tag-blue">公路</span><span class="tag tag-warning">在建</span></div>
+          <div class="pc-meta">建设单位：曹宇跨江大桥建设指挥部</div>
+          <div class="pc-status st-ok"><span class="dot"></span>资料齐全 · 8 标段</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">31.9%</span></div>
+        <div class="bar"><i style="width:31.9%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 2 分钟前</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+
+    <!-- 卡片 2 -->
+    <div class="project-card" data-type="water build warn" onclick="enter('长江主航道整治')">
+      <div class="pc-top">
+        <div class="pc-icon green">长</div>
+        <div class="pc-info">
+          <div class="pc-name">长江主航道整治 <span class="tag tag-green">水运</span><span class="tag tag-warning">在建</span></div>
+          <div class="pc-meta">建设单位：长江航道局</div>
+          <div class="pc-status st-warn"><span class="dot"></span>保险附件缺失 · 预警</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">55.0%</span></div>
+        <div class="bar warn"><i style="width:55%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 18 分钟前</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+
+    <!-- 卡片 3 -->
+    <div class="project-card" data-type="road build" onclick="enter('盐洛高速改扩建')">
+      <div class="pc-top">
+        <div class="pc-icon purple">盐</div>
+        <div class="pc-info">
+          <div class="pc-name">盐洛高速改扩建 <span class="tag tag-blue">公路</span><span class="tag tag-warning">在建</span></div>
+          <div class="pc-meta">建设单位：盐城交投集团</div>
+          <div class="pc-status st-ok"><span class="dot"></span>施工许可已办</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">72.4%</span></div>
+        <div class="bar"><i style="width:72.4%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 1 小时前</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+
+    <!-- 卡片 4 -->
+    <div class="project-card" data-type="water warn" onclick="enter('京杭运河护岸')">
+      <div class="pc-top">
+        <div class="pc-icon teal">京</div>
+        <div class="pc-info">
+          <div class="pc-name">京杭运河护岸工程 <span class="tag tag-green">水运</span></div>
+          <div class="pc-meta">建设单位：苏北航务管理处</div>
+          <div class="pc-status st-danger"><span class="dot"></span>工可批文待补</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">12.0%</span></div>
+        <div class="bar danger"><i style="width:12%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 3 小时前</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+
+    <!-- 卡片 5 -->
+    <div class="project-card" data-type="road build" onclick="enter('宁马高速连接线')">
+      <div class="pc-top">
+        <div class="pc-icon blue">宁</div>
+        <div class="pc-info">
+          <div class="pc-name">宁马高速连接线 <span class="tag tag-blue">公路</span><span class="tag tag-warning">在建</span></div>
+          <div class="pc-meta">建设单位：南京公建中心</div>
+          <div class="pc-status st-ok"><span class="dot"></span>资料齐全 · 5 标段</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">44.6%</span></div>
+        <div class="bar"><i style="width:44.6%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 昨天</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+
+    <!-- 卡片 6 -->
+    <div class="project-card" data-type="water" onclick="enter('苏州内河港口')">
+      <div class="pc-top">
+        <div class="pc-icon green">苏</div>
+        <div class="pc-info">
+          <div class="pc-name">苏州内河港口 <span class="tag tag-green">水运</span></div>
+          <div class="pc-meta">建设单位：苏州港集团</div>
+          <div class="pc-status st-ok"><span class="dot"></span>已完工待验收</div>
+        </div>
+      </div>
+      <div class="pc-progress">
+        <div class="pc-progress-head"><span class="pl">投资完成率</span><span class="pv num">98.5%</span></div>
+        <div class="bar"><i style="width:98.5%"></i></div>
+      </div>
+      <div class="pc-foot">
+        <span>更新于 2 天前</span>
+        <span class="pc-enter">进入工作台 <span class="arrow">→</span></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">蓝盾·监管平台 · 项目信息中枢原型 · 仅用于演示返回首页与项目进入路径</div>
+</main>
+
+<div class="toast" id="toast"></div>
+<style>
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);background:var(--text-title);color:#fff;padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+
+<script>
+  function enter(name){ location.href = 'project-workbench-v4.html?project=' + encodeURIComponent(name); }
+  function filterProjects(el, type){
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.project-card').forEach(card=>{
+      const t = card.dataset.type;
+      const show = type === 'all'
+        || (type === 'road' && t.includes('road'))
+        || (type === 'water' && t.includes('water'))
+        || (type === 'build' && t.includes('build'))
+        || (type === 'warn' && t.includes('warn'));
+      card.style.display = show ? '' : 'none';
+    });
+  }
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>

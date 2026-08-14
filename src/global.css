@@ -1,0 +1,185 @@
+:root {
+  @apply font-sans;
+}
+
+html,
+body {
+  @apply w-screen h-screen overflow-hidden;
+}
+
+#app {
+  @apply w-full h-full;
+}
+/* 换行和溢出控制的样式 */
+.auto-wrap-text {
+  display: inline-block;
+  word-wrap: break-word;
+  white-space: normal;
+  max-width: 100%;
+}
+
+/* 大屏时间选择器样式修改 */
+.my-date-picker-wrapper .el-picker-panel {
+  background-color: #0d3c68 !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.my-date-picker-wrapper .el-date-table td.start-date span,
+.my-date-picker-wrapper .el-date-table td.end-date span {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.my-date-picker-wrapper .el-date-table td.in-range div {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+}
+.my-date-picker-wrapper .el-date-table td.in-range span {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.my-date-picker-wrapper .el-date-table th {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.my-date-picker-wrapper .el-picker-panel__icon-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.my-date-picker-wrapper .el-date-range-picker__header {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.my-date-picker-wrapper .el-date-range-picker__header-label {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* 头部（年月切换区域） */
+.my-date-picker-wrapper .el-picker-panel__header {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.my-date-picker-wrapper .el-picker-panel__header .el-picker-panel__icon-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.time-selector .el-input__wrapper {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.searchBox .el-select__wrapper {
+  border: 1px solid #6d8eb5 !important;
+  box-shadow: none !important;
+}
+.searchBox .el-select__selected-item span {
+  color: #6d8eb5;
+}
+
+/* 时间线组件默认样式 */
+.el-timeline.is-start {
+  padding-left: 0 !important;
+}
+
+.answerDetails-dialog .jd-custom-dialog-header {
+  background-color: transparent !important;
+}
+
+/* =========================================
+   全局：无边框但可拖动列宽的 Table 样式
+   类名：no-border-table
+   ========================================= */
+.no-border-table.el-table--border {
+  border: none !important; /* 去除整个表格的最外层边框（包含左侧边框等） */
+}
+
+/* 隐藏 el-table 开启 border 后产生的内外边框，以恢复原无边框样式 */
+.no-border-table.el-table--border .el-table__inner-wrapper::after,
+.no-border-table.el-table--border .el-table__inner-wrapper::before,
+.no-border-table.el-table--border::before,
+.no-border-table.el-table--border::after,
+.no-border-table.el-table--border .el-table__border-left-patch {
+  display: none !important;
+}
+
+/* 确保内部 wrapper 不带左侧或顶部边框 */
+.no-border-table.el-table--border .el-table__inner-wrapper {
+  border-left: none !important;
+  border-top: none !important;
+}
+
+.no-border-table.el-table--border th.el-table__cell,
+.no-border-table.el-table--border td.el-table__cell {
+  border-right: none !important;
+  border-left: none !important; /* 确保无左侧边框 */
+}
+
+/* 表头 hover 高亮 */
+.no-border-table th.el-table__cell {
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.no-border-table th.el-table__cell:hover {
+  background-color: #e4e7ed !important;
+}
+
+/* 自定义右侧明显的可拖动标记（高度撑满） */
+.no-border-table th.el-table__cell::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background-color: #a8abb2;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none; /* 防止干扰拖拽事件 */
+  z-index: 2;
+}
+
+/* hover 时显示右侧标记 */
+.no-border-table th.el-table__cell:hover::before {
+  opacity: 1;
+}
+
+/* 排除不能拖拽的列（选择列、序号列、操作列）的拖拽标记 */
+.no-border-table th.el-table__cell:nth-child(1)::before,
+.no-border-table th.el-table__cell:nth-child(2)::before,
+.no-border-table th.el-table__cell:last-child::before {
+  display: none !important;
+}
+
+/* 限制原生拖拽辅助线（拖拽时跟着鼠标移动的虚线/实线），使其只在表头区域显示，不贯穿整个表格数据体 */
+.no-border-table .el-table__column-resize-proxy {
+  bottom: auto !important;
+  height: 48px !important; /* 近似表头的高度 */
+  border-left: 2px solid #a8abb2 !important; /* 颜色和形状与右侧拖拽标记保持一致 */
+}
+
+/* 单个操作按钮颜色 */
+.batch-btn {
+  background-color: #f1f2f4 !important;
+  border-color: #f1f2f4 !important;
+  color: #303133 !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+
+  &:hover,
+  &:focus {
+    background-color: #e4e7ed !important;
+    border-color: #e4e7ed !important;
+    color: #303133 !important;
+  }
+}
+
+.no-tab-card {
+  min-height: 0;
+  padding: 16px 16px 0;
+  background: #fff;
+  border-radius: 12px 12px 0 0;
+}
+.new-settings {
+  padding: 16px 16px 0;
+  background: #fff;
+  border-radius: 12px 12px 0 0;
+  /* bg-[#ffffff] rounded-t-[12px] px-[16px] pt-[16px] */
+}
